@@ -1,0 +1,18 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Express API
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+
+	# Admin-uploaded images
+	handle /uploads/* {
+		reverse_proxy api:4000
+	}
+
+	# Next.js website + admin panel
+	handle {
+		reverse_proxy client:3000
+	}
+}

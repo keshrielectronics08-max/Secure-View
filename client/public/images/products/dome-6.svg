@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Indoor dome camera 360 view frame 6">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E7F1FA"/>
+    </radialGradient>
+    <radialGradient id="glass" cx=".36" cy=".3" r=".85">
+      <stop offset="0" stop-color="#2F618C"/>
+      <stop offset=".55" stop-color="#0B2545"/>
+      <stop offset="1" stop-color="#06172B"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D3E4F1"/>
+    </linearGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0B2545" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="370" r="280" fill="#FFFFFF" opacity=".5"/>
+  <circle cx="400" cy="370" r="250" fill="none" stroke="#0B2545" stroke-opacity=".05" stroke-width="2"/>
+  <ellipse cx="400" cy="640" rx="220" ry="30" fill="#0B2545" opacity=".08"/>
+  <g filter="url(#shadow)">
+    <circle cx="400" cy="390" r="232" fill="url(#ring)"/>
+    <circle cx="400" cy="390" r="212" fill="#F4F9FD"/>
+    <circle cx="400" cy="390" r="198" fill="#0B2545" opacity=".05"/>
+    <circle cx="400" cy="390" r="176" fill="url(#glass)"/>
+    <ellipse cx="342.7" cy="294.3" rx="40" ry="20" fill="#FFFFFF" opacity=".16" transform="rotate(-28 342.7 294.3)"/>
+    <circle cx="349.1" cy="379.6" r="62" fill="#06172B"/>
+    <circle cx="349.1" cy="379.6" r="44" fill="#123A5B"/>
+    <circle cx="349.1" cy="379.6" r="22" fill="#06172B"/>
+    <circle cx="336.1" cy="365.6" r="9" fill="#7FB6E4" opacity=".8"/>
+    <circle cx="349.1" cy="379.6" r="55" fill="none" stroke="#3E7BA8" stroke-width="2" stroke-dasharray="2 8" opacity=".7"/>
+    <circle cx="400" cy="390" r="196" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="2"/>
+  </g>
+  <g fill="#B7CFE2">
+    <circle cx="400" cy="172" r="7"/>
+    <circle cx="618" cy="390" r="7"/>
+    <circle cx="400" cy="608" r="7"/>
+    <circle cx="182" cy="390" r="7"/>
+  </g>
+  <circle cx="400" cy="596" r="5" fill="#2D7DD2"/>
+</svg>

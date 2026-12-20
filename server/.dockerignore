@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+uploads
+*.log
+.mongo-data
+.mongo-test
+Dockerfile
+.dockerignore
+README.md

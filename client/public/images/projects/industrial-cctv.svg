@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Industrial CCTV installation illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7FBFF"/>
+      <stop offset="1" stop-color="#E3EFFA"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0B2545" flood-opacity=".12"/>
+    </filter>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#0B2545" opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="140" cy="140" r="180" fill="#D8EAF8" opacity=".75"/>
+  <circle cx="140" cy="140" r="132" fill="none" stroke="#A9CCE8" stroke-dasharray="3 11" stroke-width="2" opacity=".6"/>
+  <rect x="550" y="62" width="190" height="150" fill="url(#dots)"/>
+
+  <path d="M0 470h800v130H0z" fill="#EAF3FA"/>
+  <ellipse cx="400" cy="524" rx="330" ry="28" fill="#0B2545" opacity=".05"/>
+
+  <g filter="url(#soft)">
+    <path d="M180 320h420v180H180z" fill="#FFFFFF"/>
+    <path d="M180 320l70-56 70 56 70-56 70 56 70-56 70 56z" fill="#0B2545"/>
+    <path d="M180 320l70-56v180h-70z" fill="#123A5B" opacity=".35"/>
+    <path d="M390 320l70-56v180h-70z" fill="#123A5B" opacity=".35"/>
+    <rect x="520" y="186" width="40" height="136" rx="6" fill="#123A5B"/>
+    <rect x="516" y="178" width="48" height="18" rx="4" fill="#2D7DD2" opacity=".7"/>
+
+    <g fill="#DCEBF8" stroke="#BBD7EC" stroke-width="2">
+      <rect x="210" y="356" width="70" height="54" rx="4"/>
+      <rect x="300" y="356" width="70" height="54" rx="4"/>
+      <rect x="390" y="356" width="70" height="54" rx="4"/>
+    </g>
+    <rect x="480" y="356" width="86" height="144" rx="5" fill="#0B2545"/>
+    <path d="M486 366h74M486 382h74M486 398h74M486 414h74M486 430h74M486 446h74" stroke="#2D7DD2" stroke-opacity=".45" stroke-width="4"/>
+    <rect x="210" y="426" width="252" height="74" rx="4" fill="#EAF3FA" stroke="#C7DEEE" stroke-width="2"/>
+    <path d="M252 426v74M294 426v74M336 426v74M378 426v74M420 426v74" stroke="#FFFFFF" stroke-width="4"/>
+    <circle cx="596" cy="470" r="6" fill="#2D7DD2"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="628" y="352" width="88" height="148" rx="8" fill="#FFFFFF"/>
+    <rect x="640" y="366" width="64" height="86" rx="4" fill="#DCEBF8"/>
+    <path d="M646 452h52" stroke="#2D7DD2" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="672" cy="474" r="4" fill="#0B2545"/>
+  </g>
+
+  <g transform="translate(590 250)" filter="url(#soft)">
+    <rect x="14" y="-58" width="10" height="70" rx="5" fill="#0B2545"/>
+    <rect x="-16" y="-12" width="72" height="26" rx="13" fill="#FFFFFF"/>
+    <circle cx="0" cy="1" r="12" fill="#0B2545"/>
+    <circle cx="0" cy="1" r="7" fill="#1B4C75"/>
+    <circle cx="-4" cy="-3" r="2.5" fill="#7FB6E4"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <circle cx="96" cy="506" r="38" fill="#FFFFFF"/>
+    <path d="M96 486l14 6v10c0 9-6 16-14 19-8-3-14-10-14-19v-10z" fill="#2D7DD2"/>
+    <path d="M90 506l5 5 8-9" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

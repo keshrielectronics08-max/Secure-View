@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Office CCTV installation illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7FBFF"/>
+      <stop offset="1" stop-color="#E3EFFA"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#D6E8F7" stop-opacity=".8"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0B2545" flood-opacity=".12"/>
+    </filter>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#0B2545" opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="150" cy="150" r="170" fill="#D8EAF8" opacity=".75"/>
+  <circle cx="150" cy="150" r="126" fill="none" stroke="#A9CCE8" stroke-dasharray="3 11" stroke-width="2" opacity=".6"/>
+  <rect x="540" y="66" width="190" height="150" fill="url(#dots)"/>
+
+  <path d="M0 478h800v122H0z" fill="#EAF3FA"/>
+  <ellipse cx="400" cy="532" rx="320" ry="26" fill="#0B2545" opacity=".05"/>
+
+  <g filter="url(#soft)">
+    <rect x="238" y="162" width="190" height="330" rx="14" fill="url(#glass)" stroke="#FFFFFF" stroke-width="3"/>
+    <g stroke="#A6C8E3" stroke-width="2" opacity=".7">
+      <path d="M286 182v290M334 182v290M382 182v290"/>
+      <path d="M256 230h154M256 286h154M256 342h154M256 398h154"/>
+    </g>
+    <g fill="#2D7DD2" opacity=".18">
+      <rect x="292" y="238" width="36" height="40" rx="4"/>
+      <rect x="340" y="294" width="36" height="40" rx="4"/>
+      <rect x="388" y="350" width="36" height="40" rx="4"/>
+    </g>
+    <rect x="310" y="438" width="46" height="54" rx="5" fill="#0B2545"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="448" y="252" width="164" height="240" rx="14" fill="#FFFFFF"/>
+    <g stroke="#C7DEEE" stroke-width="2">
+      <path d="M490 272v200M532 272v200M574 272v200"/>
+      <path d="M466 316h128M466 370h128M466 424h128"/>
+    </g>
+    <rect x="466" y="440" width="128" height="34" rx="5" fill="#0B2545" opacity=".8"/>
+    <rect x="478" y="450" width="70" height="6" rx="3" fill="#8FB9D8"/>
+  </g>
+
+  <rect x="660" y="430" width="14" height="70" rx="7" fill="#9DBDD5"/>
+  <circle cx="667" cy="396" r="44" fill="#CFE3F4"/>
+
+  <g transform="translate(390 150)" filter="url(#soft)">
+    <rect x="32" y="-22" width="8" height="24" rx="4" fill="#0B2545"/>
+    <path d="M0 0h72a22 22 0 0 1 0 44H0z" fill="#FFFFFF"/>
+    <circle cx="26" cy="22" r="16" fill="#0B2545"/>
+    <circle cx="26" cy="22" r="10" fill="#1B4C75"/>
+    <circle cx="21" cy="17" r="3.5" fill="#7FB6E4"/>
+    <circle cx="58" cy="14" r="2.5" fill="#2D7DD2"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <circle cx="96" cy="506" r="38" fill="#FFFFFF"/>
+    <path d="M96 486l14 6v10c0 9-6 16-14 19-8-3-14-10-14-19v-10z" fill="#2D7DD2"/>
+    <path d="M90 506l5 5 8-9" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

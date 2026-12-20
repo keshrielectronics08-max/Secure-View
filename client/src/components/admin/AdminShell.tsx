@@ -1,0 +1,246 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  BarChart3,
+  Boxes,
+  ExternalLink,
+  FileText,
+  FolderKanban,
+  FolderTree,
+  Image as ImageIcon,
+  Layers,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Mail,
+  Menu,
+  Package,
+  Settings2,
+  SlidersHorizontal,
+  Star,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { LogoMark } from "@/components/ui/Logo";
+import { apiFetch, clearToken, getToken } from "@/lib/api";
+import { initials } from "@/lib/format";
+import type { AdminUser } from "@/lib/types";
+
+const NAV: { group: string; items: { href: string; label: string; icon: LucideIcon }[] }[] = [
+  {
+    group: "Overview",
+    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
+  },
+  {
+    group: "Content",
+    items: [
+      { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+      { href: "/admin/categories", label: "Project Categories", icon: FolderTree },
+      { href: "/admin/services", label: "Solutions & Services", icon: Layers },
+      { href: "/admin/packages", label: "CCTV Packages", icon: Boxes },
+      { href: "/admin/products", label: "Products", icon: Package },
+      { href: "/admin/testimonials", label: "Testimonials", icon: Star },
+      { href: "/admin/banners", label: "Website Banners", icon: ImageIcon },
+    ],
+  },
+  {
+    group: "Estimator",
+    items: [
+      { href: "/admin/pricing", label: "Pricing & Configuration", icon: SlidersHorizontal },
+    ],
+  },
+  {
+    group: "Sales",
+    items: [
+      { href: "/admin/quotations", label: "Quotations", icon: FileText },
+      { href: "/admin/leads", label: "Customer Leads", icon: Users },
+      { href: "/admin/messages", label: "Contact Messages", icon: Mail },
+      { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+    ],
+  },
+  {
+    group: "System",
+    items: [{ href: "/admin/settings", label: "Website Settings", icon: Settings2 }],
+  },
+];
+
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/admin") return pathname === "/admin";
+  return pathname.startsWith(href);
+}
+
+export function AdminGuard({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [admin, setAdmin] = useState<AdminUser | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!getToken()) {
+      router.replace("/admin/login");
+      return;
+    }
+    apiFetch<{ admin: AdminUser }>("/admin/auth/me", { auth: true })
+      .then((data) => setAdmin(data.admin))
+      .catch(() => {
+        clearToken();
+        router.replace("/admin/login");
+      })
+      .finally(() => setLoading(false));
+  }, [router]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <Loader2 className="h-7 w-7 animate-spin text-accent" />
+      </div>
+    );
+  }
+
+  if (!admin) return null;
+
+  return <AdminShell admin={admin}>{children}</AdminShell>;
+}
+
+function AdminShell({ admin, children }: { admin: AdminUser; children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const currentItem = NAV.flatMap((group) => group.items)
+    .filter((item) => isActive(pathname, item.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+
+  const logout = () => {
+    clearToken();
+    router.replace("/admin/login");
+  };
+
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-5">
+        <LogoMark className="h-9 w-9" />
+        <div className="leading-none">
+          <p className="text-sm font-extrabold tracking-tight text-white">
+            Secure<span className="text-accent">View</span>
+          </p>
+          <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-navy-300">
+            Admin Console
+          </p>
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Admin navigation">
+        {NAV.map((group) => (
+          <div key={group.group}>
+            <p className="px-3 text-[9px] font-bold uppercase tracking-[0.18em] text-navy-400">
+              {group.group}
+            </p>
+            <div className="mt-1.5 space-y-0.5">
+              {group.items.map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition ${
+                      active
+                        ? "bg-white/10 text-white"
+                        : "text-navy-200 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    <item.icon className={`h-4 w-4 ${active ? "text-accent" : "text-navy-300"}`} />
+                    {item.label}
+                    {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" />}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-white/10 p-3">
+        <Link
+          href="/"
+          target="_blank"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-navy-200 transition hover:bg-white/5 hover:text-white"
+        >
+          <ExternalLink className="h-3.5 w-3.5" /> View website
+        </Link>
+        <button
+          type="button"
+          onClick={logout}
+          className="mt-0.5 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-navy-200 transition hover:bg-white/5 hover:text-white"
+        >
+          <LogOut className="h-3.5 w-3.5" /> Sign out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 bg-navy-950 lg:flex">{sidebar}</aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-navy-950 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-navy-200 hover:bg-white/10 hover:text-white"
+              aria-label="Close menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            {sidebar}
+          </aside>
+        </div>
+      )}
+
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Admin
+              </p>
+              <p className="text-sm font-semibold text-slate-800">
+                {currentItem?.label || "Dashboard"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden text-right sm:block">
+              <span className="block text-xs font-semibold text-slate-700">{admin.name}</span>
+              <span className="block text-[10px] text-slate-400">{admin.email}</span>
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">
+              {initials(admin.name)}
+            </span>
+          </div>
+        </header>
+
+        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}

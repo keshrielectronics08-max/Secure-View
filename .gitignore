@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Builds
+.next/
+dist/
+out/
+build/
+
+# Environment files (keep the examples)
+.env
+.env.local
+.env.development.local
+.env.production.local
+!.env.example
+
+# Local database runtime and data
+.mongo-data/
+.mongo-test/
+mongodb-binaries/
+
+# Uploaded media (keep the folder marker)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tsbuildinfo

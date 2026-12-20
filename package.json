@@ -1,0 +1,14 @@
+{
+  "name": "secureview",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SecureView - premium CCTV project showcase, estimator and quotation platform",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
+    "seed": "npm --prefix server run seed"
+  }
+}

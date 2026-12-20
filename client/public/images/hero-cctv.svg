@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Modern CCTV camera mounted on a smart building">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7FBFF"/>
+      <stop offset="1" stop-color="#E0EEFA"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#D3E7F7" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="cameraBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9E6F1"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B638F"/>
+      <stop offset=".55" stop-color="#0B2545"/>
+      <stop offset="1" stop-color="#06172B"/>
+    </linearGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#0B2545" flood-opacity=".22"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#0B2545" flood-opacity=".12"/>
+    </filter>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#0B2545" opacity=".13"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#glow)"/>
+  <rect x="58" y="130" width="420" height="500" fill="url(#dots)" opacity=".8"/>
+
+  <circle cx="880" cy="400" r="360" fill="#D6E9F8" opacity=".55"/>
+  <circle cx="880" cy="400" r="300" fill="none" stroke="#A9CCE8" stroke-dasharray="3 12" stroke-width="2" opacity=".7"/>
+
+  <!-- Main glass tower -->
+  <g filter="url(#soft)">
+    <rect x="720" y="238" width="360" height="522" rx="28" fill="url(#tower)" stroke="#FFFFFF" stroke-width="3"/>
+    <g stroke="#9FC4E2" stroke-opacity=".5" stroke-width="2">
+      <path d="M800 262v474M880 262v474M960 262v474M1040 262v474"/>
+      <path d="M740 338h320M740 418h320M740 498h320M740 578h320M740 658h320"/>
+    </g>
+    <g fill="#2D7DD2" opacity=".16">
+      <rect x="808" y="346" width="62" height="64" rx="6"/>
+      <rect x="888" y="426" width="62" height="64" rx="6"/>
+      <rect x="968" y="346" width="62" height="64" rx="6"/>
+      <rect x="888" y="586" width="62" height="64" rx="6"/>
+    </g>
+    <rect x="858" y="664" width="92" height="96" rx="8" fill="#0B2545" opacity=".88"/>
+    <rect x="864" y="670" width="80" height="90" rx="5" fill="#2D7DD2" opacity=".45"/>
+  </g>
+
+  <!-- Side building -->
+  <g filter="url(#soft)">
+    <rect x="624" y="468" width="146" height="292" rx="20" fill="#FFFFFF" opacity=".94"/>
+    <g stroke="#C7DEEE" stroke-width="2">
+      <path d="M656 488v252M694 488v252M732 488v252"/>
+      <path d="M638 542h118M638 602h118M638 662h118"/>
+    </g>
+    <rect x="648" y="690" width="60" height="70" rx="6" fill="#0B2545" opacity=".75"/>
+  </g>
+
+  <!-- Ground and planter -->
+  <path d="M0 758h1200v142H0z" fill="#FFFFFF" opacity=".6"/>
+  <ellipse cx="900" cy="800" rx="330" ry="32" fill="#0B2545" opacity=".06"/>
+  <rect x="500" y="766" width="170" height="22" rx="11" fill="#E8F1F9"/>
+  <circle cx="586" cy="722" r="46" fill="#BFD9EE"/>
+  <circle cx="540" cy="748" r="28" fill="#D4E6F5"/>
+  <circle cx="626" cy="752" r="22" fill="#CFE3F4"/>
+
+  <!-- Signal waves -->
+  <g fill="none" stroke="#2D7DD2" stroke-linecap="round">
+    <path d="M438 246q-38 40 0 80" stroke-width="3" opacity=".55"/>
+    <path d="M404 222q-62 64 0 128" stroke-width="3" opacity=".35"/>
+    <path d="M370 198q-86 88 0 176" stroke-width="3" opacity=".2"/>
+  </g>
+
+  <!-- CCTV camera -->
+  <g transform="translate(500 220) rotate(-8)" filter="url(#shadow)">
+    <rect x="248" y="28" width="18" height="76" rx="9" fill="#0B2545"/>
+    <path d="M250 44h-52" stroke="#0B2545" stroke-width="14" stroke-linecap="round"/>
+    <rect x="20" y="18" width="238" height="92" rx="46" fill="url(#cameraBody)"/>
+    <path d="M46 30q98-30 190-2l-6 18q-90-24-178 2z" fill="#FFFFFF"/>
+    <circle cx="66" cy="64" r="43" fill="#0B2545"/>
+    <circle cx="66" cy="64" r="35" fill="url(#lens)"/>
+    <circle cx="66" cy="64" r="24" fill="#06172B"/>
+    <circle cx="55" cy="53" r="8" fill="#7FB6E4" opacity=".85"/>
+    <circle cx="82" cy="77" r="4" fill="#3E7BA8" opacity=".7"/>
+    <circle cx="66" cy="64" r="39" fill="none" stroke="#5E93BC" stroke-width="2" stroke-dasharray="2 7" opacity=".8"/>
+    <rect x="244" y="52" width="22" height="24" rx="8" fill="#C9DCEB"/>
+    <circle cx="210" cy="48" r="4" fill="#2D7DD2"/>
+  </g>
+
+  <!-- Floating UI cards -->
+  <g filter="url(#soft)">
+    <rect x="700" y="128" width="212" height="72" rx="18" fill="#FFFFFF"/>
+    <rect x="718" y="146" width="36" height="36" rx="11" fill="#EAF3FC"/>
+    <path d="M736 154l9 4v6c0 6-4 10-9 12-5-2-9-6-9-12v-6z" fill="#2D7DD2"/>
+    <rect x="766" y="152" width="104" height="9" rx="4.5" fill="#0B2545" opacity=".85"/>
+    <rect x="766" y="169" width="66" height="7" rx="3.5" fill="#93BBDD"/>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="756" y="612" width="196" height="78" rx="18" fill="#FFFFFF"/>
+    <circle cx="790" cy="651" r="17" fill="#E8F7EE"/>
+    <circle cx="790" cy="651" r="6.5" fill="#22A06B"/>
+    <rect x="818" y="638" width="104" height="9" rx="4.5" fill="#0B2545" opacity=".85"/>
+    <rect x="818" y="655" width="72" height="7" rx="3.5" fill="#93BBDD"/>
+  </g>
+</svg>

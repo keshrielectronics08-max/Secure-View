@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="4 channel digital video recorder">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E7F1FA"/>
+    </radialGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B4C75"/>
+      <stop offset="1" stop-color="#0B2545"/>
+    </linearGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0B2545" flood-opacity=".22"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="360" r="260" fill="#FFFFFF" opacity=".5"/>
+  <circle cx="400" cy="360" r="228" fill="none" stroke="#0B2545" stroke-opacity=".05" stroke-width="2"/>
+  <ellipse cx="400" cy="570" rx="235" ry="28" fill="#0B2545" opacity=".08"/>
+
+  <g transform="translate(170 330)" filter="url(#shadow)">
+    <path d="M18 38L82 0h430l-64 38z" fill="#1B4C75"/>
+    <rect x="18" y="38" width="430" height="132" rx="12" fill="url(#front)"/>
+    <rect x="38" y="60" width="250" height="42" rx="6" fill="#06172B"/>
+    <g>
+      <circle cx="56" cy="81" r="6" fill="#2D7DD2"/>
+      <rect x="72" y="74" width="84" height="5" rx="2.5" fill="#5E93BC"/>
+      <rect x="72" y="85" width="52" height="5" rx="2.5" fill="#2F618C"/>
+    </g>
+    <circle cx="332" cy="81" r="13" fill="#123A5B"/>
+    <circle cx="332" cy="81" r="5" fill="#22A06B"/>
+    <circle cx="382" cy="81" r="11" fill="none" stroke="#5E93BC" stroke-width="3"/>
+    <circle cx="382" cy="81" r="4" fill="#2D7DD2"/>
+
+    <rect x="38" y="118" width="390" height="28" rx="6" fill="#06172B" opacity=".6"/>
+    <g fill="#2F618C">
+      <rect x="50" y="127" width="5" height="9" rx="2"/>
+      <rect x="61" y="127" width="5" height="9" rx="2"/>
+      <rect x="72" y="127" width="5" height="9" rx="2"/>
+      <rect x="83" y="127" width="5" height="9" rx="2"/>
+    </g>
+    <g>
+      <circle cx="360" cy="132" r="4" fill="#2D7DD2"/>
+      <circle cx="376" cy="132" r="4" fill="#2D7DD2"/>
+      <circle cx="392" cy="132" r="4" fill="#F0A93B"/>
+      <circle cx="408" cy="132" r="4" fill="#22A06B"/>
+    </g>
+  </g>
+
+  <g fill="#B7CFE2">
+    <circle cx="150" cy="640" r="5"/>
+    <circle cx="650" cy="640" r="5"/>
+  </g>
+</svg>
