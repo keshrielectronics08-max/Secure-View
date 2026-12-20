@@ -1,5 +1,7 @@
 # Free Public Deployment (Vercel + Render + MongoDB Atlas)
 
+> **No Render?** Deploy the API as a second Vercel project: Root Directory `server`, then set `NEXT_PUBLIC_API_URL` to that project's URL + `/api`. The included `server/vercel.json` routes every request to the Express app.
+
 This guide puts SecureView online with free tiers and no VPS:
 
 | Part | Service | Free tier |
