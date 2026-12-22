@@ -4,6 +4,7 @@ import { serverGet, getSettings } from "@/lib/server-api";
 import { defaultSettings } from "@/lib/defaults";
 import type { HomeData } from "@/lib/types";
 import { Hero } from "@/components/site/Hero";
+import { BrandMarquee } from "@/components/site/BrandMarquee";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { SolutionCard } from "@/components/site/SolutionCard";
 import { PackageCard } from "@/components/site/PackageCard";
@@ -27,6 +28,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero settings={settings} />
+      <BrandMarquee />
 
       <section id="projects" className="py-20 lg:py-24">
         <div className="container-x">
