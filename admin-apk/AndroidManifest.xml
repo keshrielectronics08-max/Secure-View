@@ -6,6 +6,7 @@
 
     <application
         android:label="SecureView Admin"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false"
         android:allowBackup="true">
         <activity
