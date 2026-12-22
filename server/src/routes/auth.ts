@@ -41,7 +41,13 @@ router.post(
 
     res.json({
       token,
-      admin: { id: admin.id, name: admin.name, email: admin.email, role: admin.role },
+      admin: {
+        id: admin.id,
+        name: admin.name,
+        email: admin.email,
+        role: admin.role,
+        avatar: admin.avatar || "",
+      },
     });
   })
 );
@@ -58,6 +64,46 @@ router.post("/logout", (req, res) => {
   res.clearCookie("token");
   res.json({ message: "Signed out." });
 });
+
+router.patch(
+  "/profile",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const data = z
+      .object({
+        name: z.string().trim().min(2, "Name must be at least 2 characters.").max(100).optional(),
+        email: z.string().trim().email("Enter a valid email.").max(150).optional(),
+        avatar: z.string().trim().max(500).optional(),
+      })
+      .parse(req.body);
+
+    const admin = await Admin.findById((req as AuthRequest).admin?.id);
+    if (!admin) throw new ApiError(401, "Session is no longer valid.");
+
+    if (data.email && data.email.toLowerCase() !== admin.email) {
+      const exists = await Admin.findOne({
+        email: data.email.toLowerCase(),
+        _id: { $ne: admin._id },
+      });
+      if (exists) throw new ApiError(409, "This email is already in use.");
+      admin.email = data.email.toLowerCase();
+    }
+    if (data.name !== undefined) admin.name = data.name;
+    if (data.avatar !== undefined) admin.avatar = data.avatar;
+    await admin.save();
+
+    res.json({
+      message: "Profile updated.",
+      admin: {
+        id: admin.id,
+        name: admin.name,
+        email: admin.email,
+        role: admin.role,
+        avatar: admin.avatar || "",
+      },
+    });
+  })
+);
 
 router.post(
   "/change-password",

@@ -4,7 +4,7 @@ import { config } from "../config";
 import { Admin } from "../models/Admin";
 
 export interface AuthRequest extends Request {
-  admin?: { id: string; name: string; email: string; role: string };
+  admin?: { id: string; name: string; email: string; role: string; avatar: string };
 }
 
 export function signToken(adminId: string): string {
@@ -30,7 +30,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return;
     }
 
-    const admin = await Admin.findById(payload.sub).select("name email role");
+    const admin = await Admin.findById(payload.sub).select("name email role avatar");
     if (!admin) {
       res.status(401).json({ message: "Session is no longer valid." });
       return;
@@ -41,6 +41,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       name: admin.name,
       email: admin.email,
       role: admin.role,
+      avatar: admin.avatar || "",
     };
     next();
   } catch {

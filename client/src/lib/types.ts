@@ -303,6 +303,7 @@ export interface AdminUser {
   name: string;
   email: string;
   role: string;
+  avatar: string;
 }
 
 export interface DashboardData {

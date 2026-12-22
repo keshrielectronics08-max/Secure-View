@@ -12,7 +12,8 @@ import {
   Upload,
 } from "lucide-react";
 import { apiFetch, uploadImage } from "@/lib/api";
-import type { Settings } from "@/lib/types";
+import type { AdminUser, Settings } from "@/lib/types";
+import { initials } from "@/lib/format";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { ErrorBanner, PageHeader, SuccessBanner } from "@/components/admin/ui";
 
@@ -39,6 +40,11 @@ export default function AdminSettingsPage() {
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
+  const [account, setAccount] = useState<AdminUser | null>(null);
+  const [accountSaving, setAccountSaving] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [accountMessage, setAccountMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -54,6 +60,18 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (tab !== "account" || account) return;
+    apiFetch<{ admin: AdminUser }>("/admin/auth/me", { auth: true })
+      .then((data) => setAccount(data.admin))
+      .catch((profileError) =>
+        setAccountMessage({
+          type: "error",
+          text: profileError instanceof Error ? profileError.message : "Could not load profile.",
+        })
+      );
+  }, [tab, account]);
 
   const patch = (values: Partial<Settings>) =>
     setSettings((current) => (current ? { ...current, ...values } : current));
@@ -127,6 +145,47 @@ export default function AdminSettingsPage() {
       });
     } finally {
       setPasswordSaving(false);
+    }
+  };
+
+  const saveProfile = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!account) return;
+    setAccountSaving(true);
+    setAccountMessage(null);
+    try {
+      const data = await apiFetch<{ admin: AdminUser }>("/admin/auth/profile", {
+        method: "PATCH",
+        auth: true,
+        body: { name: account.name, email: account.email, avatar: account.avatar },
+      });
+      setAccount(data.admin);
+      window.dispatchEvent(new CustomEvent("secureview:admin-updated", { detail: data.admin }));
+      setAccountMessage({ type: "success", text: "Profile updated." });
+    } catch (profileError) {
+      setAccountMessage({
+        type: "error",
+        text: profileError instanceof Error ? profileError.message : "Could not update profile.",
+      });
+    } finally {
+      setAccountSaving(false);
+    }
+  };
+
+  const uploadAvatar = async (file?: File) => {
+    if (!file || !account) return;
+    setAvatarUploading(true);
+    setAccountMessage(null);
+    try {
+      const result = await uploadImage(file);
+      setAccount({ ...account, avatar: result.url });
+    } catch (uploadError) {
+      setAccountMessage({
+        type: "error",
+        text: uploadError instanceof Error ? uploadError.message : "Upload failed.",
+      });
+    } finally {
+      setAvatarUploading(false);
     }
   };
 
@@ -300,7 +359,95 @@ export default function AdminSettingsPage() {
           </Field>
         </div>
       ) : (
-        <div className="admin-card max-w-xl p-5 sm:p-6">
+        <div className="max-w-xl space-y-4">
+          <div className="admin-card p-5 sm:p-6">
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-light text-accent-dark">
+                <ImageIcon className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800">Admin profile</h2>
+                <p className="text-[11px] text-slate-400">Change your email address and profile photo.</p>
+              </div>
+            </div>
+
+            {accountMessage && (
+              <div className="mt-4">
+                {accountMessage.type === "success" ? (
+                  <SuccessBanner message={accountMessage.text} />
+                ) : (
+                  <ErrorBanner message={accountMessage.text} />
+                )}
+              </div>
+            )}
+
+            <form onSubmit={saveProfile} className="mt-5 space-y-4">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50">
+                  {account?.avatar ? (
+                    <SmartImage
+                      src={account.avatar}
+                      alt={account.name}
+                      width={64}
+                      height={64}
+                      className="h-16 w-16 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-lg font-bold text-navy">{initials(account?.name)}</span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50">
+                    {avatarUploading ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Upload className="h-3 w-3" />
+                    )}
+                    {avatarUploading ? "Uploading…" : "Upload photo"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(event) => void uploadAvatar(event.target.files?.[0])}
+                    />
+                  </label>
+                  {account?.avatar && (
+                    <button
+                      type="button"
+                      onClick={() => account && setAccount({ ...account, avatar: "" })}
+                      className="text-[11px] font-medium text-rose-500 hover:underline"
+                    >
+                      Remove photo
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <Field label="Name">
+                <input
+                  className="admin-input"
+                  value={account?.name || ""}
+                  onChange={(event) => account && setAccount({ ...account, name: event.target.value })}
+                />
+              </Field>
+              <Field label="Email address">
+                <input
+                  type="email"
+                  className="admin-input"
+                  value={account?.email || ""}
+                  onChange={(event) => account && setAccount({ ...account, email: event.target.value })}
+                  required
+                />
+              </Field>
+
+              <button type="submit" disabled={accountSaving || !account} className="btn-primary w-full !rounded-lg">
+                {accountSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+                {accountSaving ? "Saving…" : "Save profile"}
+              </button>
+            </form>
+          </div>
+
+          <div className="admin-card p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-light text-accent-dark">
               <LockKeyhole className="h-4 w-4" />
@@ -367,6 +514,7 @@ export default function AdminSettingsPage() {
               {passwordSaving ? "Updating…" : "Update password"}
             </button>
           </form>
+          </div>
         </div>
       )}
     </div>

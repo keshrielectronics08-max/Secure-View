@@ -27,6 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
+import { SmartImage } from "@/components/ui/SmartImage";
 import { apiFetch, clearToken, getToken } from "@/lib/api";
 import { initials } from "@/lib/format";
 import type { AdminUser } from "@/lib/types";
@@ -92,6 +93,15 @@ export function AdminGuard({ children }: { children: ReactNode }) {
       })
       .finally(() => setLoading(false));
   }, [router]);
+
+  useEffect(() => {
+    const onProfileUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<AdminUser>).detail;
+      if (detail) setAdmin(detail);
+    };
+    window.addEventListener("secureview:admin-updated", onProfileUpdate);
+    return () => window.removeEventListener("secureview:admin-updated", onProfileUpdate);
+  }, []);
 
   if (loading) {
     return (
@@ -242,8 +252,18 @@ function AdminShell({ admin, children }: { admin: AdminUser; children: ReactNode
                 <span className="block text-xs font-semibold text-slate-700">{admin.name}</span>
                 <span className="block text-[10px] text-slate-400">{admin.email}</span>
               </span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">
-                {initials(admin.name)}
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-navy text-[11px] font-bold text-white">
+                {admin.avatar ? (
+                  <SmartImage
+                    src={admin.avatar}
+                    alt={admin.name}
+                    width={36}
+                    height={36}
+                    className="h-9 w-9 rounded-full object-cover"
+                  />
+                ) : (
+                  initials(admin.name)
+                )}
               </span>
               <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition ${profileOpen ? "rotate-180" : ""}`} />
             </button>
