@@ -130,7 +130,12 @@ function AdminShell({ admin, children }: { admin: AdminUser; children: ReactNode
     .filter((item) => isActive(pathname, item.href))
     .sort((a, b) => b.href.length - a.href.length)[0];
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await apiFetch("/admin/auth/logout", { method: "POST", auth: true });
+    } catch {
+      // Network failure: still clear the local token.
+    }
     clearToken();
     router.replace("/admin/login");
   };

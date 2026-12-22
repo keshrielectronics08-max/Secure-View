@@ -14,7 +14,7 @@ export const config = {
   isProd: process.env.NODE_ENV === "production",
   mongoUri: process.env.MONGODB_URI || "",
   jwtSecret: required("JWT_SECRET", "dev-only-secret-change-me"),
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "365d",
   clientUrls: (process.env.CLIENT_URL || "http://localhost:3000")
     .split(",")
     .map((u) => u.trim())

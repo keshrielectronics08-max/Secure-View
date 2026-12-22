@@ -2,7 +2,10 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
+import jwt from "jsonwebtoken";
 import { Admin } from "../models/Admin";
+import { AdminSession } from "../models/AdminSession";
 import { config } from "../config";
 import { asyncHandler } from "../utils";
 import { ApiError } from "../errors";
@@ -31,7 +34,13 @@ router.post(
       throw new ApiError(401, "Invalid email or password.");
     }
 
-    const token = signToken(admin.id);
+    const jti = crypto.randomBytes(16).toString("hex");
+    await AdminSession.create({
+      admin: admin._id,
+      jti,
+      userAgent: req.headers["user-agent"] || "",
+    });
+    const token = signToken(admin.id, jti);
     res.cookie("token", token, {
       httpOnly: true,
       sameSite: "lax",
@@ -60,10 +69,24 @@ router.get(
   })
 );
 
-router.post("/logout", (req, res) => {
-  res.clearCookie("token");
-  res.json({ message: "Signed out." });
-});
+router.post(
+  "/logout",
+  asyncHandler(async (req, res) => {
+    const header = req.headers.authorization;
+    const bearer = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
+    const token = bearer || req.cookies?.token;
+    if (token) {
+      try {
+        const payload = jwt.verify(token, config.jwtSecret) as jwt.JwtPayload;
+        if (payload.jti) await AdminSession.deleteOne({ jti: payload.jti });
+      } catch {
+        // Expired or invalid token: nothing left to revoke.
+      }
+    }
+    res.clearCookie("token");
+    res.json({ message: "Signed out." });
+  })
+);
 
 router.patch(
   "/profile",
@@ -123,6 +146,10 @@ router.post(
 
     admin.passwordHash = await bcrypt.hash(newPassword, 10);
     await admin.save();
+    await AdminSession.deleteMany({
+      admin: admin._id,
+      jti: { $ne: (req as AuthRequest).sessionJti },
+    });
     res.json({ message: "Password updated successfully." });
   })
 );
