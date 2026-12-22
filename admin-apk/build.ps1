@@ -21,8 +21,10 @@ $out = Join-Path $root "build"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out | Out-Null
 
-Write-Host "1/6 Packaging manifest..."
-& "$buildTools\aapt2.exe" link -o "$out\base.apk" -I $androidJar --manifest "$root\AndroidManifest.xml" --min-sdk-version 24 --target-sdk-version 34
+Write-Host "1/6 Compiling resources and packaging manifest..."
+& "$buildTools\aapt2.exe" compile --dir "$root\res" -o "$out\res.zip"
+if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
+& "$buildTools\aapt2.exe" link -o "$out\base.apk" -I $androidJar --manifest "$root\AndroidManifest.xml" --min-sdk-version 24 --target-sdk-version 34 "$out\res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 failed" }
 
 Write-Host "2/6 Compiling Java..."
