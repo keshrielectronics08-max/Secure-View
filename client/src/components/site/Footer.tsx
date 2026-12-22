@@ -139,9 +139,6 @@ export function Footer({ settings }: { settings: Settings }) {
             <Link href="/support" className="hover:text-white">
               Privacy & terms
             </Link>
-            <Link href="/admin/login" className="hover:text-white">
-              Admin
-            </Link>
           </div>
         </div>
       </div>
