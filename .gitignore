@@ -33,3 +33,8 @@ Thumbs.db
 .vscode/
 .idea/
 *.tsbuildinfo
+
+# Android admin APK build output
+admin-apk/build/
+admin-apk/*.apk
+admin-apk/*.keystore
