@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -8,13 +8,35 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Fingerprint,
   Loader2,
   LockKeyhole,
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { apiFetch, ApiRequestError, setToken } from "@/lib/api";
+import { apiFetch, ApiRequestError, clearToken, getToken, setToken } from "@/lib/api";
+import type { AdminUser } from "@/lib/types";
 import { Logo, LogoMark } from "@/components/ui/Logo";
+
+interface NativeBridge {
+  isBiometricAvailable: () => boolean;
+  hasSavedLogin: () => boolean;
+  getSavedEmail: () => string;
+  saveLogin: (email: string, password: string) => void;
+  authenticate: () => void;
+}
+
+interface BiometricWindow extends Window {
+  SecureViewNative?: NativeBridge;
+  __svBiometricLogin?: (email: string, password: string) => void;
+  __svBiometricDone?: (success?: boolean) => void;
+}
+
+function getNativeBridge(): NativeBridge | null {
+  if (typeof window === "undefined") return null;
+  const candidate = (window as BiometricWindow).SecureViewNative;
+  return candidate && typeof candidate.authenticate === "function" ? candidate : null;
+}
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -23,28 +45,124 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricBusy, setBiometricBusy] = useState(false);
+
+  // Skip the login page when a valid session already exists (e.g. reopening the APK).
+  useEffect(() => {
+    let cancelled = false;
+    const native = getNativeBridge();
+    if (native) {
+      try {
+        setBiometricAvailable(native.isBiometricAvailable() && native.hasSavedLogin());
+        const savedEmail = native.getSavedEmail?.();
+        if (savedEmail) setEmail((current) => current || savedEmail);
+      } catch {
+        // Native bridge unavailable: plain web login still works.
+      }
+    }
+
+    const token = getToken();
+    if (!token) {
+      setCheckingSession(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    apiFetch<{ admin: AdminUser }>("/admin/auth/me", { auth: true })
+      .then(() => {
+        if (!cancelled) router.replace("/admin");
+      })
+      .catch((sessionError) => {
+        if (cancelled) return;
+        if (sessionError instanceof ApiRequestError && sessionError.status === 401) {
+          clearToken();
+        }
+        setCheckingSession(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const loginWith = useCallback(
+    async (loginEmail: string, loginPassword: string) => {
+      setLoading(true);
+      setError("");
+      try {
+        const data = await apiFetch<{ token: string }>("/admin/auth/login", {
+          method: "POST",
+          body: { email: loginEmail, password: loginPassword },
+        });
+        setToken(data.token);
+        const native = getNativeBridge();
+        if (native) {
+          try {
+            native.saveLogin(loginEmail, loginPassword);
+            setBiometricAvailable(native.isBiometricAvailable());
+          } catch {
+            // Saving for fingerprint login is optional; ignore failures.
+          }
+        }
+        router.replace("/admin");
+      } catch (loginError) {
+        setError(
+          loginError instanceof ApiRequestError
+            ? loginError.message
+            : "Could not sign in. Please try again."
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [router]
+  );
+
+  // Native APK calls these after a successful fingerprint authentication.
+  useEffect(() => {
+    const biometricWindow = window as BiometricWindow;
+    biometricWindow.__svBiometricLogin = (savedEmail, savedPassword) => {
+      setEmail(savedEmail);
+      setPassword(savedPassword);
+      setBiometricBusy(false);
+      void loginWith(savedEmail, savedPassword);
+    };
+    biometricWindow.__svBiometricDone = () => setBiometricBusy(false);
+    return () => {
+      delete biometricWindow.__svBiometricLogin;
+      delete biometricWindow.__svBiometricDone;
+    };
+  }, [loginWith]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    setLoading(true);
+    setBiometricBusy(false);
+    await loginWith(email, password);
+  };
+
+  const startBiometric = () => {
+    const native = getNativeBridge();
+    if (!native || !biometricAvailable) return;
     setError("");
+    setBiometricBusy(true);
     try {
-      const data = await apiFetch<{ token: string }>("/admin/auth/login", {
-        method: "POST",
-        body: { email, password },
-      });
-      setToken(data.token);
-      router.replace("/admin");
-    } catch (loginError) {
-      setError(
-        loginError instanceof ApiRequestError
-          ? loginError.message
-          : "Could not sign in. Please try again."
-      );
-    } finally {
-      setLoading(false);
+      native.authenticate();
+    } catch {
+      setBiometricBusy(false);
+      setError("Fingerprint could not start. Please sign in with your password.");
     }
   };
+
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <Loader2 className="h-7 w-7 animate-spin text-accent" />
+      </div>
+    );
+  }
 
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-2">
@@ -156,16 +274,52 @@ export default function AdminLoginPage() {
               </span>
             </label>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full !rounded-lg">
+            <button
+              type="submit"
+              disabled={loading || biometricBusy}
+              className="btn-primary w-full !rounded-lg"
+            >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading ? "Signing in…" : "Sign in to dashboard"}
             </button>
+
+            {biometricAvailable && (
+              <>
+                <div className="flex items-center gap-3 py-1">
+                  <span className="h-px flex-1 bg-slate-200" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    or
+                  </span>
+                  <span className="h-px flex-1 bg-slate-200" />
+                </div>
+                <button
+                  type="button"
+                  onClick={startBiometric}
+                  disabled={loading || biometricBusy}
+                  className="btn-outline w-full !rounded-lg"
+                >
+                  {biometricBusy ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Fingerprint className="h-4 w-4" />
+                  )}
+                  {biometricBusy ? "Waiting for fingerprint…" : "Sign in with fingerprint"}
+                </button>
+              </>
+            )}
           </form>
 
           <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
             Protected by JWT authentication and rate limiting.
             <br />
             Seed credentials can be changed in <code className="rounded bg-slate-100 px-1 py-0.5">server/.env</code>.
+            {biometricAvailable && (
+              <>
+                <br />
+                Fingerprint login uses the credentials from your last successful sign-in on this
+                device.
+              </>
+            )}
           </p>
         </div>
       </div>

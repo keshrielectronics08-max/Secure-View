@@ -2,7 +2,8 @@
 
 A lightweight Android WebView app for the SecureView admin panel.
 
-- Opens: `https://secure-view-xi.vercel.app/admin/login`
+- Opens: `https://secure-view-xi.vercel.app/admin` (keeps the saved session; only asks for login after logout, 3 days of inactivity, or an invalid session)
+- Fingerprint sign-in: after the first successful password login, the login page shows "Sign in with fingerprint". Credentials are stored encrypted with an Android Keystore AES key and unlocked through the system biometric prompt (Android 9+).
 - Supports file uploads (product images), downloads and the back button
 - Signed with a local debug key (installable via "unknown sources", not for Play Store)
 

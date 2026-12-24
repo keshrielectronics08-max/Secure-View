@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
 import { SmartImage } from "@/components/ui/SmartImage";
-import { apiFetch, clearToken, getToken } from "@/lib/api";
+import { ApiRequestError, apiFetch, clearToken, getToken } from "@/lib/api";
 import { initials } from "@/lib/format";
 import type { AdminUser } from "@/lib/types";
 
@@ -79,20 +79,39 @@ export function AdminGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!getToken()) {
       router.replace("/admin/login");
       return;
     }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError("");
     apiFetch<{ admin: AdminUser }>("/admin/auth/me", { auth: true })
-      .then((data) => setAdmin(data.admin))
-      .catch(() => {
-        clearToken();
-        router.replace("/admin/login");
+      .then((data) => {
+        if (!cancelled) setAdmin(data.admin);
       })
-      .finally(() => setLoading(false));
-  }, [router]);
+      .catch((error) => {
+        if (cancelled) return;
+        // Only an explicit 401 means the session is invalid. A network hiccup
+        // must never wipe the saved session and force a fresh login.
+        if (error instanceof ApiRequestError && error.status === 401) {
+          clearToken();
+          router.replace("/admin/login");
+        } else {
+          setLoadError("Could not reach the server. Check your internet connection and try again.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [router, attempt]);
 
   useEffect(() => {
     const onProfileUpdate = (event: Event) => {
@@ -107,6 +126,21 @@ export function AdminGuard({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <Loader2 className="h-7 w-7 animate-spin text-accent" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center">
+        <p className="max-w-sm text-sm text-slate-500">{loadError}</p>
+        <button
+          type="button"
+          onClick={() => setAttempt((value) => value + 1)}
+          className="inline-flex items-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-xs font-semibold text-white"
+        >
+          Retry
+        </button>
       </div>
     );
   }
