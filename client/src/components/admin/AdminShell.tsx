@@ -11,6 +11,7 @@ import {
   FileText,
   FolderKanban,
   FolderTree,
+  Globe2,
   Image as ImageIcon,
   Layers,
   LayoutDashboard,
@@ -35,7 +36,10 @@ import type { AdminUser } from "@/lib/types";
 const NAV: { group: string; items: { href: string; label: string; icon: LucideIcon }[] }[] = [
   {
     group: "Overview",
-    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
+    items: [
+      { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/admin/visits", label: "Website Visits", icon: Globe2 },
+    ],
   },
   {
     group: "Content",

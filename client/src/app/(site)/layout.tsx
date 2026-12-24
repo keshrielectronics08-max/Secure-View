@@ -4,6 +4,7 @@ import { defaultSettings } from "@/lib/defaults";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
+import { AnalyticsTracker } from "@/components/site/AnalyticsTracker";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <main className="flex-1">{children}</main>
       <Footer settings={settings} />
       <WhatsAppFloat whatsapp={settings.whatsapp} businessName={settings.businessName} />
+      <AnalyticsTracker />
     </div>
   );
 }

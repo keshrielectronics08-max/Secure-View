@@ -11,6 +11,8 @@ import { Quotation } from "../models/Quotation";
 import { Lead } from "../models/Lead";
 import { ContactMessage } from "../models/ContactMessage";
 import { Product } from "../models/Product";
+import { VisitEvent } from "../models/VisitEvent";
+import { config } from "../config";
 import { asyncHandler, escapeRegex } from "../utils";
 import { ApiError } from "../errors";
 import { calculateEstimate, getPricing, summarizeConfig } from "../services/estimate";
@@ -24,6 +26,37 @@ const submitLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: { message: "Too many submissions. Please try again in a few minutes." },
+});
+
+const trackLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 600,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { message: "Too many tracking events." },
+});
+
+/** Vercel geo headers are URL-encoded (e.g. "New%20Delhi"). */
+function decodeGeoHeader(value: unknown): string {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    return decodeURIComponent(raw).slice(0, 80);
+  } catch {
+    return raw.slice(0, 80);
+  }
+}
+
+const trackSchema = z.object({
+  type: z.enum(["pageview", "estimate_attempt"]),
+  visitorId: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9_-]{8,64}$/, "Invalid visitor id."),
+  path: z.string().trim().max(200).optional().default("/"),
+  referrer: z.string().trim().max(500).optional().default(""),
+  details: z.string().trim().max(500).optional().default(""),
+  amount: z.coerce.number().min(0).max(100000000).optional().default(0),
 });
 
 const estimateSchema = z.object({
@@ -317,6 +350,54 @@ router.get(
     const pdf = buildQuotationPdf(quotation, settings);
     pdf.pipe(res);
     pdf.end();
+  })
+);
+
+// ----------------------------- Visitor analytics -----------------------------
+
+router.post(
+  "/track",
+  trackLimiter,
+  asyncHandler(async (req, res) => {
+    const payload = trackSchema.parse(req.body);
+    const path = payload.path.startsWith("/") ? payload.path.split("?")[0] : `/${payload.path}`;
+    // Never record admin-panel activity or obvious bots.
+    const userAgent = String(req.headers["user-agent"] || "");
+    if (path.startsWith("/admin") || /bot|crawler|spider|slurp/i.test(userAgent)) {
+      res.status(204).end();
+      return;
+    }
+
+    const forwarded = String(req.headers["x-forwarded-for"] || "")
+      .split(",")[0]
+      .trim();
+    const clientIp = forwarded || req.ip || "unknown";
+    const ipHash = crypto
+      .createHash("sha256")
+      .update(`${clientIp}|${userAgent}|${config.jwtSecret}`)
+      .digest("hex")
+      .slice(0, 32);
+    const device = /ipad|tablet/i.test(userAgent)
+      ? "tablet"
+      : /mobile|android|iphone/i.test(userAgent)
+        ? "mobile"
+        : "desktop";
+
+    await VisitEvent.create({
+      type: payload.type,
+      visitorId: payload.visitorId,
+      path,
+      referrer: payload.referrer.slice(0, 500),
+      city: decodeGeoHeader(req.headers["x-vercel-ip-city"]),
+      region: decodeGeoHeader(req.headers["x-vercel-ip-country-region"]),
+      country: decodeGeoHeader(req.headers["x-vercel-ip-country"]),
+      device,
+      details: payload.details.slice(0, 500),
+      amount: payload.amount,
+      ipHash,
+    });
+
+    res.status(204).end();
   })
 );
 

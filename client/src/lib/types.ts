@@ -332,3 +332,51 @@ export interface ReportsData {
   topCameras: { _id: string; count: number; value: number }[];
   totals: { count: number; value: number; average: number };
 }
+
+export interface AnalyticsData {
+  periodDays: number;
+  summary: {
+    pageviews: number;
+    uniqueVisitors: number;
+    estimateViews: number;
+    estimateAttempts: number;
+    quotations: number;
+    conversionRate: number;
+  };
+  today: {
+    pageviews: number;
+    uniqueVisitors: number;
+    estimateAttempts: number;
+  };
+  daily: { date: string; pageviews: number; estimateAttempts: number; visitors: number }[];
+  topCities: {
+    city: string;
+    region: string;
+    country: string;
+    visitors: number;
+    pageviews: number;
+    estimateAttempts: number;
+  }[];
+  topPages: { path: string; views: number; visitors: number }[];
+  recentEvents: {
+    id: string;
+    type: "pageview" | "estimate_attempt";
+    path: string;
+    referrer: string;
+    city: string;
+    region: string;
+    country: string;
+    device: string;
+    details: string;
+    amount: number;
+    visitor: string;
+    createdAt: string;
+  }[];
+  recentQuotations: {
+    _id: string;
+    quotationNo: string;
+    customer: { name: string; mobile: string };
+    total: number;
+    createdAt: string;
+  }[];
+}

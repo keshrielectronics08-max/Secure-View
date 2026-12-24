@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -40,6 +40,7 @@ import {
 import { API_ORIGIN, ApiRequestError, apiFetch } from "@/lib/api";
 import { addonQuantity, calculateLocalEstimate, cameraTechMode, isAddonApplicable, resolveAddonIds, resolveCameraTech } from "@/lib/estimate";
 import { formatDate, formatINR } from "@/lib/format";
+import { trackEvent } from "@/lib/track";
 import type {
   EstimateItem,
   PricingConfig,
@@ -130,6 +131,7 @@ export function EstimatorWizard({ pricing, settings, initial }: EstimatorWizardP
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState<QuotationResponse | null>(null);
+  const attemptTracked = useRef(false);
 
   const effectiveLocation = location === "Other" ? otherLocation.trim() || "Other" : location;
 
@@ -250,6 +252,17 @@ export function EstimatorWizard({ pricing, settings, initial }: EstimatorWizardP
   const goNext = () => {
     if (!canContinue()) return;
     if (step < 7) {
+      // Reaching the add-ons step means the visitor built a complete estimate
+      // (cameras, resolution, recorder and storage) even if they never submit.
+      if (step === 5 && estimate && !attemptTracked.current) {
+        attemptTracked.current = true;
+        trackEvent({
+          type: "estimate_attempt",
+          path: "/estimator",
+          details: `${estimate.config.cameraQty} cameras (${estimate.config.cameraTypeName}) · ${estimate.config.resolutionName} · ${estimate.config.recorderName} · ${estimate.config.storageName}`,
+          amount: estimate.total,
+        });
+      }
       setStep((current) => current + 1);
       return;
     }
