@@ -59,13 +59,31 @@ export function resolveAddonIds(
 
 export type CameraTech = "analog" | "ip" | "mixed";
 
-const NETWORK_CAMERA_IDS = new Set(["ip", "wifi"]);
+const LEGACY_NETWORK_CAMERA_IDS = new Set(["ip", "wifi"]);
 
-export function cameraTechMode(lines: CameraMixLine[]): CameraTech {
+/** Mirrors the server: admin-selected `tech`, with legacy id/name fallback. */
+export function resolveCameraTech(type: {
+  id: string;
+  name?: string;
+  tech?: string;
+}): "analog" | "ip" {
+  if (type.tech === "ip" || type.tech === "analog") return type.tech;
+  if (LEGACY_NETWORK_CAMERA_IDS.has(type.id)) return "ip";
+  if (type.name && /\bip\b|wi-?fi|network/i.test(type.name)) return "ip";
+  return "analog";
+}
+
+export function cameraTechMode(
+  lines: CameraMixLine[],
+  cameraTypes: { id: string; name?: string; tech?: string }[] = []
+): CameraTech {
   let network = 0;
   let analog = 0;
   for (const line of lines) {
-    if (NETWORK_CAMERA_IDS.has(line.cameraTypeId)) network += line.qty;
+    if (line.qty < 1) continue;
+    const type = cameraTypes.find((item) => item.id === line.cameraTypeId);
+    const kind = resolveCameraTech(type ?? { id: line.cameraTypeId });
+    if (kind === "ip") network += line.qty;
     else analog += line.qty;
   }
   if (network > 0 && analog === 0) return "ip";
@@ -154,7 +172,8 @@ export function calculateLocalEstimate(
   });
 
   const tech = cameraTechMode(
-    cameraLines.map((line) => ({ cameraTypeId: line.type.id, qty: line.qty }))
+    cameraLines.map((line) => ({ cameraTypeId: line.type.id, qty: line.qty })),
+    pricing.cameraTypes
   );
   const addonIds = resolveAddonIds(pricing.addons, cameraQty, selection.addonIds, tech);
   const addonNames: string[] = [];

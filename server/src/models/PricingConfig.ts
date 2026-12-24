@@ -1,9 +1,13 @@
 import mongoose, { Schema, model, type Document } from "mongoose";
 
+export type CameraTechType = "analog" | "ip";
+
 export interface ICameraType {
   id: string;
   name: string;
   price: number;
+  /** Analog HD cameras use a DVR; IP cameras use an NVR. */
+  tech: CameraTechType;
 }
 
 export interface IResolution {
@@ -53,7 +57,12 @@ export interface IPricingConfig extends Document {
 }
 
 const cameraTypeSchema = new Schema<ICameraType>(
-  { id: { type: String, required: true }, name: { type: String, required: true }, price: { type: Number, default: 0, min: 0 } },
+  {
+    id: { type: String, required: true },
+    name: { type: String, required: true },
+    price: { type: Number, default: 0, min: 0 },
+    tech: { type: String, enum: ["analog", "ip"] },
+  },
   { _id: false }
 );
 const resolutionSchema = new Schema<IResolution>(

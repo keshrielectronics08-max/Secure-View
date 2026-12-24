@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { resolveCameraTech } from "@/lib/estimate";
 import type { PricingConfig } from "@/lib/types";
 import { ErrorBanner, PageHeader, SuccessBanner } from "@/components/admin/ui";
 
@@ -38,7 +39,14 @@ export default function AdminPricingPage() {
     setLoading(true);
     setError("");
     try {
-      setPricing(await apiFetch<PricingConfig>("/admin/pricing", { auth: true }));
+      const data = await apiFetch<PricingConfig>("/admin/pricing", { auth: true });
+      setPricing({
+        ...data,
+        cameraTypes: (data.cameraTypes || []).map((type) => ({
+          ...type,
+          tech: resolveCameraTech(type),
+        })),
+      });
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not load pricing.");
     } finally {
@@ -135,15 +143,29 @@ export default function AdminPricingPage() {
           {tab === "cameras" && (
             <Section
               title="Camera types"
-              description="Base price per camera. The selected resolution adds its own surcharge."
+              description="Base price per camera. The selected resolution adds its own surcharge. Technology decides the recorder and accessories: Analog cameras use a DVR with 3+1 cable, IP cameras use an NVR with Cat 6 + PoE."
             >
               <EditableList<CameraRow>
                 rows={pricing.cameraTypes}
                 onChange={(rows) => patch({ cameraTypes: rows })}
                 addLabel="Add camera type"
-                makeNew={() => ({ id: newId("camera"), name: "New camera", price: 0 })}
+                makeNew={() => ({
+                  id: newId("camera"),
+                  name: "New camera",
+                  price: 0,
+                  tech: "analog",
+                })}
                 columns={[
                   { key: "name", label: "Camera name" },
+                  {
+                    key: "tech",
+                    label: "Technology (recorder)",
+                    type: "select",
+                    options: [
+                      { label: "Analog HD (DVR)", value: "analog" },
+                      { label: "IP (NVR)", value: "ip" },
+                    ],
+                  },
                   { key: "price", label: "Price (INR)", type: "number" },
                 ]}
               />

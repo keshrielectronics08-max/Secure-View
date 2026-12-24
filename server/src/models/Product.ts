@@ -5,6 +5,8 @@ export interface IProduct extends Document {
   slug: string;
   category: string;
   brand: string;
+  /** Recorder compatibility shown on the product page: analog → DVR, ip → NVR. */
+  tech: "" | "analog" | "ip";
   coverImage: string;
   spinImages: string[];
   gallery: string[];
@@ -22,6 +24,7 @@ const productSchema = new Schema<IProduct>(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     category: { type: String, default: "Camera", trim: true },
     brand: { type: String, default: "", trim: true },
+    tech: { type: String, enum: ["", "analog", "ip"], default: "" },
     coverImage: { type: String, default: "" },
     spinImages: [{ type: String }],
     gallery: [{ type: String }],

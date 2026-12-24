@@ -97,6 +97,7 @@ export interface Product {
   slug: string;
   category: string;
   brand: string;
+  tech: "" | "analog" | "ip";
   coverImage: string;
   spinImages: string[];
   gallery: string[];
@@ -124,6 +125,7 @@ export interface CameraType {
   id: string;
   name: string;
   price: number;
+  tech: "analog" | "ip";
 }
 
 export interface Resolution {

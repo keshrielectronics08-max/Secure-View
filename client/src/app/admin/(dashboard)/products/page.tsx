@@ -20,6 +20,17 @@ const fields: FieldDef[] = [
     ],
   },
   { key: "brand", label: "Brand", placeholder: "SecureView" },
+  {
+    key: "tech",
+    label: "Recorder compatibility",
+    type: "select",
+    options: [
+      { label: "Not specified / Accessory", value: "" },
+      { label: "Analog HD — works with DVR", value: "analog" },
+      { label: "IP — works with NVR", value: "ip" },
+    ],
+    help: "Shown as a badge on the product page. For the estimator's DVR/NVR and accessory selection, edit Pricing & Configuration → Cameras and set each camera type's Technology.",
+  },
   { key: "order", label: "Display order", type: "number" },
   { key: "coverImage", label: "Cover image", type: "image", span: 2 },
   {
@@ -70,6 +81,18 @@ const columns: ColumnDef<Product>[] = [
   { key: "category", label: "Category" },
   { key: "brand", label: "Brand" },
   {
+    key: "tech",
+    label: "Recorder",
+    render: (product) =>
+      product.tech === "analog" ? (
+        <Badge tone="amber">Analog · DVR</Badge>
+      ) : product.tech === "ip" ? (
+        <Badge tone="blue">IP · NVR</Badge>
+      ) : (
+        <span className="text-slate-300">—</span>
+      ),
+  },
+  {
     key: "spinImages",
     label: "360°",
     render: (product) =>
@@ -105,6 +128,7 @@ export default function AdminProductsPage() {
         name: "",
         category: "Camera",
         brand: "",
+        tech: "",
         coverImage: "",
         spinImages: [],
         gallery: [],

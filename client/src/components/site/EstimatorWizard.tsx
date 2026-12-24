@@ -38,7 +38,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { API_ORIGIN, ApiRequestError, apiFetch } from "@/lib/api";
-import { addonQuantity, calculateLocalEstimate, cameraTechMode, isAddonApplicable, resolveAddonIds } from "@/lib/estimate";
+import { addonQuantity, calculateLocalEstimate, cameraTechMode, isAddonApplicable, resolveAddonIds, resolveCameraTech } from "@/lib/estimate";
 import { formatDate, formatINR } from "@/lib/format";
 import type {
   EstimateItem,
@@ -145,7 +145,7 @@ export function EstimatorWizard({ pricing, settings, initial }: EstimatorWizardP
     .join(" · ");
   const resolutionAdd =
     pricing.resolutions.find((item) => item.id === resolutionId)?.priceAdd || 0;
-  const techMode = cameraTechMode(cameraLines);
+  const techMode = cameraTechMode(cameraLines, pricing.cameraTypes);
   const resolvedAddonIds = resolveAddonIds(pricing.addons, cameraQty, addonIds, techMode);
 
   const resetMix = () => {
@@ -458,6 +458,7 @@ export function EstimatorWizard({ pricing, settings, initial }: EstimatorWizardP
                       const Icon = CAMERA_ICONS[type.id] || Camera;
                       const qty = cameraMix[type.id] || 0;
                       const lineTotal = (type.price + resolutionAdd) * qty;
+                      const kind = resolveCameraTech(type);
                       return (
                         <div
                           key={type.id}
@@ -476,7 +477,18 @@ export function EstimatorWizard({ pricing, settings, initial }: EstimatorWizardP
                               <span className="font-normal text-slate-400"> / camera</span>
                             </span>
                           </div>
-                          <p className="mt-3 text-sm font-bold text-navy">{type.name}</p>
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-bold text-navy">{type.name}</p>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+                                kind === "ip"
+                                  ? "bg-sky-50 text-sky-700"
+                                  : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              {kind === "ip" ? "IP · NVR" : "Analog · DVR"}
+                            </span>
+                          </div>
                           <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
                             {CAMERA_BLURBS[type.id] || "Professional-grade CCTV camera"}
                           </p>

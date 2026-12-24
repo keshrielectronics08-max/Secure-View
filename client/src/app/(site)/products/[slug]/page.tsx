@@ -85,6 +85,16 @@ export default async function ProductDetailPage({
                     {product.brand}
                   </span>
                 )}
+                {product.tech === "analog" && (
+                  <span className="rounded-full bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                    Works with DVR
+                  </span>
+                )}
+                {product.tech === "ip" && (
+                  <span className="rounded-full bg-sky-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-700">
+                    Works with NVR
+                  </span>
+                )}
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600">
                   <BadgeCheck className="h-3 w-3" /> Professionally installed
                 </span>

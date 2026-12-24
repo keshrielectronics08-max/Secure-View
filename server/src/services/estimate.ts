@@ -55,6 +55,16 @@ export interface EstimateResult {
 export async function getPricing(): Promise<IPricingConfig> {
   let pricing = await PricingConfig.findOne({ key: "pricing" });
   if (!pricing) pricing = await PricingConfig.create({ key: "pricing" });
+
+  // Backfill camera technology for pricing rows saved before the `tech` field existed.
+  let changed = false;
+  for (const type of pricing.cameraTypes) {
+    if (type.tech !== "analog" && type.tech !== "ip") {
+      type.tech = resolveCameraTech(type);
+      changed = true;
+    }
+  }
+  if (changed) await pricing.save();
   return pricing;
 }
 
@@ -67,14 +77,35 @@ export function addonQuantity(addon: Pick<IAddon, "unit">, cameraQty: number): n
 
 export type CameraTech = "analog" | "ip" | "mixed";
 
-const NETWORK_CAMERA_IDS = new Set(["ip", "wifi"]);
+const LEGACY_NETWORK_CAMERA_IDS = new Set(["ip", "wifi"]);
+
+/**
+ * Resolves a camera type to analog or IP. Uses the admin-selected `tech`
+ * field; legacy records that predate it fall back to id/name heuristics.
+ */
+export function resolveCameraTech(type: {
+  id: string;
+  name?: string;
+  tech?: string;
+}): "analog" | "ip" {
+  if (type.tech === "ip" || type.tech === "analog") return type.tech;
+  if (LEGACY_NETWORK_CAMERA_IDS.has(type.id)) return "ip";
+  if (type.name && /\bip\b|wi-?fi|network/i.test(type.name)) return "ip";
+  return "analog";
+}
 
 /** Classifies the system from the selected camera lines. */
-export function cameraTechMode(lines: { cameraTypeId: string; qty: number }[]): CameraTech {
+export function cameraTechMode(
+  lines: { cameraTypeId: string; qty: number }[],
+  cameraTypes: { id: string; name?: string; tech?: string }[] = []
+): CameraTech {
   let network = 0;
   let analog = 0;
   for (const line of lines) {
-    if (NETWORK_CAMERA_IDS.has(line.cameraTypeId)) network += line.qty;
+    if (line.qty < 1) continue;
+    const type = cameraTypes.find((item) => item.id === line.cameraTypeId);
+    const kind = resolveCameraTech(type ?? { id: line.cameraTypeId });
+    if (kind === "ip") network += line.qty;
     else analog += line.qty;
   }
   if (network > 0 && analog === 0) return "ip";
@@ -158,8 +189,19 @@ export async function calculateEstimate(input: EstimateInput): Promise<EstimateR
   const resolution = pricing.resolutions.find((item) => item.id === input.resolutionId);
   if (!resolution) throw new ApiError(400, "Please select a valid camera resolution.");
 
+  const tech = cameraTechMode(
+    cameraLines.map((line) => ({ cameraTypeId: line.type.id, qty: line.qty })),
+    pricing.cameraTypes
+  );
+
   const recorder = pricing.recorders.find((item) => item.id === input.recorderId);
   if (!recorder) throw new ApiError(400, "Please select a valid DVR/NVR.");
+  if (tech === "ip" && recorder.type !== "NVR") {
+    throw new ApiError(400, "IP cameras need an NVR recorder. Please choose an NVR.");
+  }
+  if (tech === "analog" && recorder.type !== "DVR") {
+    throw new ApiError(400, "Analog HD cameras need a DVR recorder. Please choose a DVR.");
+  }
 
   let storageLabel = "";
   let storagePrice = 0;
@@ -209,9 +251,6 @@ export async function calculateEstimate(input: EstimateInput): Promise<EstimateR
   });
 
   const requestedAddonIds = Array.from(new Set(input.addonIds || []));
-  const tech = cameraTechMode(
-    cameraLines.map((line) => ({ cameraTypeId: line.type.id, qty: line.qty }))
-  );
   const resolvedAddons = resolveAddons(pricing.addons, cameraQty, requestedAddonIds, tech);
   const addonIds = resolvedAddons.map((addon) => addon.id);
   const addonNames: string[] = [];
