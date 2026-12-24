@@ -409,63 +409,136 @@ function EditableList<T extends { id: string }>({
     );
   };
 
+  const removeRow = (index: number) =>
+    onChange(rows.filter((_, rowIndex) => rowIndex !== index));
+
+  const renderSelect = (column: ListColumn<T>, value: string, onChange: (value: string) => void, className = "") => (
+    <select className={`admin-input ${className}`} value={value} onChange={(event) => onChange(event.target.value)}>
+      {column.options?.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+
+  const renderInput = (column: ListColumn<T>, value: string, onChange: (value: string) => void, className = "") => (
+    <input
+      type={column.type === "number" ? "number" : "text"}
+      inputMode={column.type === "number" ? "decimal" : undefined}
+      className={`admin-input ${className}`}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+
   return (
     <div className="admin-card overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left text-xs">
+      {/* Mobile / APK: roomy labelled cards so prices and details are easy to read and edit */}
+      <div className="divide-y divide-slate-100 md:hidden">
+        {rows.map((row, index) => (
+          <div key={row.id} className="p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Item {index + 1}
+              </span>
+              <button
+                type="button"
+                onClick={() => removeRow(index)}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                aria-label="Remove row"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {columns.map((column) => {
+                const value = String(row[column.key] ?? "");
+                const wide = column.key === "name" || column.key === "label";
+                if (column.type === "checkbox") {
+                  return (
+                    <label key={column.key} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3">
+                      <span className="text-sm font-semibold text-slate-600">{column.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(row[column.key])}
+                        onChange={(event) => updateRow(index, column.key, event.target.checked)}
+                        className="h-5 w-5 rounded border-slate-300 text-accent focus:ring-accent"
+                        aria-label={column.label}
+                      />
+                    </label>
+                  );
+                }
+                return (
+                  <label key={column.key} className={`block ${wide ? "sm:col-span-2" : ""}`}>
+                    <span className="admin-label">{column.label}</span>
+                    {column.type === "select"
+                      ? renderSelect(column, value, (next) => updateRow(index, column.key, next), "!py-3 !text-base")
+                      : renderInput(column, value, (next) => updateRow(index, column.key, next), "!py-3 !text-base")}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        {rows.length === 0 && (
+          <p className="px-4 py-8 text-center text-sm text-slate-400">
+            Nothing configured yet. Add your first entry below.
+          </p>
+        )}
+      </div>
+
+      {/* Desktop / tablet: wider table with larger inputs */}
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[760px] text-left text-xs">
           <thead className="border-b border-slate-100 bg-slate-50/80 text-[10px] uppercase tracking-wider text-slate-400">
             <tr>
               {columns.map((column) => (
-                <th key={column.key} className="px-4 py-2.5 font-bold">
+                <th key={column.key} className="px-4 py-3 font-bold">
                   {column.label}
                 </th>
               ))}
-              <th className="w-14 px-4 py-2.5" />
+              <th className="w-16 px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map((row, index) => (
               <tr key={row.id}>
                 {columns.map((column) => (
-                  <td key={column.key} className="px-4 py-2">
+                  <td key={column.key} className="px-4 py-2.5">
                     {column.type === "select" ? (
-                      <select
-                        className="admin-input !py-1.5"
-                        value={String(row[column.key] ?? "")}
-                        onChange={(event) => updateRow(index, column.key, event.target.value)}
-                      >
-                        {column.options?.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="min-w-[180px]">
+                        {renderSelect(column, String(row[column.key] ?? ""), (next) =>
+                          updateRow(index, column.key, next),
+                          "!py-2.5 !text-sm"
+                        )}
+                      </div>
                     ) : column.type === "checkbox" ? (
                       <input
                         type="checkbox"
                         checked={Boolean(row[column.key])}
                         onChange={(event) => updateRow(index, column.key, event.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-accent focus:ring-accent"
+                        className="h-5 w-5 rounded border-slate-300 text-accent focus:ring-accent"
                         aria-label={column.label}
                       />
                     ) : (
-                      <input
-                        type={column.type === "number" ? "number" : "text"}
-                        className="admin-input !py-1.5"
-                        value={String(row[column.key] ?? "")}
-                        onChange={(event) => updateRow(index, column.key, event.target.value)}
-                      />
+                      <div className={column.type === "number" ? "min-w-[120px]" : "min-w-[200px]"}>
+                        {renderInput(column, String(row[column.key] ?? ""), (next) =>
+                          updateRow(index, column.key, next),
+                          "!py-2.5 !text-sm"
+                        )}
+                      </div>
                     )}
                   </td>
                 ))}
-                <td className="px-4 py-2 text-right">
+                <td className="px-4 py-2.5 text-right">
                   <button
                     type="button"
-                    onClick={() => onChange(rows.filter((_, rowIndex) => rowIndex !== index))}
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                    onClick={() => removeRow(index)}
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                     aria-label="Remove row"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </td>
               </tr>
@@ -484,9 +557,9 @@ function EditableList<T extends { id: string }>({
         <button
           type="button"
           onClick={() => onChange([...rows, makeNew()])}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 transition hover:border-navy/25 hover:text-navy"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-navy/25 hover:text-navy sm:w-auto"
         >
-          <Plus className="h-3.5 w-3.5" /> {addLabel}
+          <Plus className="h-4 w-4" /> {addLabel}
         </button>
       </div>
     </div>
